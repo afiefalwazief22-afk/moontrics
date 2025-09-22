@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Moontrics — Live Crypto Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🌙</div>
+      <div>
+        <h1>Moontrics</h1>
+        <p class="subtitle">Live Crypto Tracker — no signup</p>
+      </div>
+    </div>
+    <div class="controls">
+      <input id="search" placeholder="Search coin (name or symbol)..." />
+      <button id="showWatchlist">★ Watchlist</button>
+      <button id="showAll">All</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="table-wrap">
+      <table id="coinsTable" class="coins">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Coin</th>
+            <th>Price (USD)</th>
+            <th>24h %</th>
+            <th>Market Cap</th>
+            <th>Watch</th>
+          </tr>
+        </thead>
+        <tbody id="coinsBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+    </section>
+    <footer class="foot">
+      Built with ❤️ · Data from CoinCap & CoinCap WS
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
