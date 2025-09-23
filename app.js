@@ -10,6 +10,7 @@ async function loadCoins() {
     loader.style.display = "block";
 
     const response = await fetch("/.netlify/functions/fetchCoins");
+    if (!response.ok) throw new Error("Failed to fetch coins");
     const coins = await response.json();
 
     loader.style.display = "none";
@@ -27,7 +28,7 @@ async function loadCoins() {
       row.innerHTML = `
         <td>${index + 1}</td>
         <td>
-          <img src="${coin.image}" alt="${coin.name}" width="20" height="20" />
+          <img src="${coin.image}" alt="${coin.name}" width="20" height="20" loading="lazy"/>
           ${coin.name} (${coin.symbol.toUpperCase()})
         </td>
         <td>$${coin.current_price.toLocaleString()}</td>
@@ -64,14 +65,16 @@ loadCoins();
 const toggleBtn = document.querySelector("#toggle-theme");
 const body = document.body;
 
-const savedTheme = localStorage.getItem("theme");
-if (savedTheme) {
-  body.classList.add(savedTheme);
-} else {
-  body.classList.add("dark");
-}
+(function initTheme() {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    body.classList.add(savedTheme);
+  } else {
+    body.classList.add("dark");
+  }
+})();
 
-toggleBtn.addEventListener("click", () => {
+toggleBtn?.addEventListener("click", () => {
   body.classList.toggle("dark");
   body.classList.toggle("light");
 
@@ -92,6 +95,7 @@ async function loadAiWhisper() {
 
   try {
     const response = await fetch("/.netlify/functions/aiWhisper");
+    if (!response.ok) throw new Error("Failed to fetch AI whisper");
     const data = await response.json();
 
     // Update AI suggestion
@@ -99,10 +103,10 @@ async function loadAiWhisper() {
 
     // Update news list
     newsList.innerHTML = "";
-    if (Array.isArray(data.news)) {
+    if (Array.isArray(data.news) && data.news.length > 0) {
       data.news.slice(0, 3).forEach(article => {
         const li = document.createElement("li");
-        li.innerHTML = `<a href="${article.url}" target="_blank">${article.title}</a>`;
+        li.innerHTML = `<a href="${article.url}" target="_blank" rel="noopener noreferrer">${article.title}</a>`;
         newsList.appendChild(li);
       });
     } else {
@@ -117,3 +121,20 @@ async function loadAiWhisper() {
 
 // First load AI Whisper
 loadAiWhisper();
+
+
+// =====================
+// Refresh Button for AI Whisper
+// =====================
+const refreshBtn = document.querySelector("#refresh-ai");
+
+refreshBtn?.addEventListener("click", async () => {
+  const originalText = "🔮 Get AI Whisper";
+  refreshBtn.textContent = "⏳ Summoning...";
+  refreshBtn.disabled = true;
+
+  await loadAiWhisper();
+
+  refreshBtn.textContent = originalText;
+  refreshBtn.disabled = false;
+});

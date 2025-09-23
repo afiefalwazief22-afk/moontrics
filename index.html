@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -40,12 +40,19 @@
     <p id="last-updated"></p>
 
     <!-- 🔥 AI Whisper Section -->
-    <section id="ai-whisper">
+    <section id="ai-whisper" style="margin-top: 30px; text-align: center;">
       <h2>🤖 AI Whisper</h2>
-      <p id="ai-suggestion">Loading AI suggestion...</p>
-      <h3>📰 Latest News</h3>
-      <ul id="crypto-news"></ul>
-      <button onclick="loadAiWhisper()">🔄 Refresh Whisper</button>
+      <p id="ai-suggestion">⏳ Waiting for AI whisper...</p>
+
+      <!-- Button -->
+      <div style="margin: 15px 0;">
+        <button id="refresh-ai" class="btn-ai">
+          🔮 Get AI Whisper
+        </button>
+      </div>
+
+      <!-- News List -->
+      <ul id="crypto-news" style="list-style:none; padding:0; margin-top:15px;"></ul>
     </section>
   </main>
 
@@ -66,4 +73,3 @@
   </script>
 </body>
 </html>
-

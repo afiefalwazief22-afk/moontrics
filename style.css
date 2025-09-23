@@ -109,6 +109,33 @@ footer {
   100% { transform: rotate(360deg); }
 }
 
+/* AI Whisper Button */
+.btn-ai {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+/* Dark mode */
+body.dark .btn-ai {
+  background: #ffcc00;
+  color: #1a1a1a;
+}
+
+/* Light mode */
+body.light .btn-ai {
+  background: #333;
+  color: #fff;
+}
+
+/* Hover effect */
+.btn-ai:hover {
+  opacity: 0.85;
+}
+
 /* Mobile friendly */
 @media (max-width: 600px) {
   table {
