@@ -1,3 +1,6 @@
+// =====================
+// Load Crypto Prices
+// =====================
 async function loadCoins() {
   const tableBody = document.querySelector("#crypto-table-body");
   const loader = document.querySelector("#loader");
@@ -16,7 +19,6 @@ async function loadCoins() {
       return;
     }
 
-    // Pakai DocumentFragment → laju + elak flashing kosong
     const fragment = document.createDocumentFragment();
 
     coins.forEach((coin, index) => {
@@ -38,7 +40,7 @@ async function loadCoins() {
       fragment.appendChild(row);
     });
 
-    tableBody.innerHTML = ""; // clear dulu
+    tableBody.innerHTML = ""; 
     tableBody.appendChild(fragment);
 
     const now = new Date();
@@ -53,20 +55,20 @@ async function loadCoins() {
 
 // Auto refresh setiap 60s
 setInterval(loadCoins, 60000);
-
-// First load
 loadCoins();
 
-// Theme toggle
+
+// =====================
+// Theme Toggle
+// =====================
 const toggleBtn = document.querySelector("#toggle-theme");
 const body = document.body;
 
-// Set default theme
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme) {
   body.classList.add(savedTheme);
 } else {
-  body.classList.add("dark"); // default dark
+  body.classList.add("dark");
 }
 
 toggleBtn.addEventListener("click", () => {
@@ -76,3 +78,42 @@ toggleBtn.addEventListener("click", () => {
   const currentTheme = body.classList.contains("dark") ? "dark" : "light";
   localStorage.setItem("theme", currentTheme);
 });
+
+
+// =====================
+// AI Whisper Section
+// =====================
+async function loadAiWhisper() {
+  const aiSuggestion = document.querySelector("#ai-suggestion");
+  const newsList = document.querySelector("#crypto-news");
+
+  aiSuggestion.textContent = "⏳ Fetching AI whisper...";
+  newsList.innerHTML = "<li>Loading latest news...</li>";
+
+  try {
+    const response = await fetch("/.netlify/functions/aiWhisper");
+    const data = await response.json();
+
+    // Update AI suggestion
+    aiSuggestion.textContent = data.suggestion || "⚠️ No suggestion available.";
+
+    // Update news list
+    newsList.innerHTML = "";
+    if (Array.isArray(data.news)) {
+      data.news.slice(0, 3).forEach(article => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${article.url}" target="_blank">${article.title}</a>`;
+        newsList.appendChild(li);
+      });
+    } else {
+      newsList.innerHTML = "<li>⚠️ No news available.</li>";
+    }
+  } catch (err) {
+    console.error("Error loading AI Whisper:", err);
+    aiSuggestion.textContent = "⚠️ Failed to load AI Whisper.";
+    newsList.innerHTML = "<li>Error fetching news.</li>";
+  }
+}
+
+// First load AI Whisper
+loadAiWhisper();
