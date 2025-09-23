@@ -1,48 +1,78 @@
-const API_URL = "https://api.coincap.io/v2/assets";
+async function loadCoins() {
+  const tableBody = document.querySelector("#crypto-table-body");
+  const loader = document.querySelector("#loader");
+  const lastUpdated = document.querySelector("#last-updated");
 
-// DOM elements
-const tableBody = document.querySelector("#crypto-table-body");
-
-// Fetch data from API
-async function fetchData() {
   try {
-    const response = await fetch(API_URL);
+    loader.style.display = "block";
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
+    const response = await fetch("/.netlify/functions/fetchCoins");
+    const coins = await response.json();
+
+    loader.style.display = "none";
+
+    if (!Array.isArray(coins)) {
+      tableBody.innerHTML = `<tr><td colspan="5">⚠️ Failed to load data</td></tr>`;
+      return;
     }
 
-    const data = await response.json();
-    displayData(data.data); // CoinCap API simpan coins dalam data.data
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    tableBody.innerHTML = `
-      <tr>
-        <td colspan="5" style="color:red; text-align:center;">
-          Failed to fetch crypto data. Please try again later.
+    // Pakai DocumentFragment → laju + elak flashing kosong
+    const fragment = document.createDocumentFragment();
+
+    coins.forEach((coin, index) => {
+      const row = document.createElement("tr");
+
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>
+          <img src="${coin.image}" alt="${coin.name}" width="20" height="20" />
+          ${coin.name} (${coin.symbol.toUpperCase()})
         </td>
-      </tr>
-    `;
+        <td>$${coin.current_price.toLocaleString()}</td>
+        <td style="color:${coin.price_change_percentage_24h >= 0 ? "lime" : "red"}">
+          ${coin.price_change_percentage_24h.toFixed(2)}%
+        </td>
+        <td>$${coin.market_cap.toLocaleString()}</td>
+      `;
+
+      fragment.appendChild(row);
+    });
+
+    tableBody.innerHTML = ""; // clear dulu
+    tableBody.appendChild(fragment);
+
+    const now = new Date();
+    lastUpdated.textContent = `Last updated: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+  } catch (err) {
+    loader.style.display = "none";
+    tableBody.innerHTML =
+      `<tr><td colspan="5">⚠️ Failed to load data. Please try again later.</td></tr>`;
+    console.error("Error loading coins:", err);
   }
 }
 
-// Display data in table
-function displayData(coins) {
-  tableBody.innerHTML = ""; // clear table
+// Auto refresh setiap 60s
+setInterval(loadCoins, 60000);
 
-  coins.slice(0, 20).forEach((coin, index) => {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${index + 1}</td>
-      <td>${coin.name} (${coin.symbol.toUpperCase()})</td>
-      <td>$${parseFloat(coin.priceUsd).toFixed(2)}</td>
-      <td>${parseFloat(coin.changePercent24Hr).toFixed(2)}%</td>
-      <td>$${(coin.marketCapUsd / 1e9).toFixed(2)}B</td>
-    `;
-    tableBody.appendChild(row);
-  });
+// First load
+loadCoins();
+
+// Theme toggle
+const toggleBtn = document.querySelector("#toggle-theme");
+const body = document.body;
+
+// Set default theme
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme) {
+  body.classList.add(savedTheme);
+} else {
+  body.classList.add("dark"); // default dark
 }
 
-// Auto refresh every 30s
-fetchData();
-setInterval(fetchData, 30000);
+toggleBtn.addEventListener("click", () => {
+  body.classList.toggle("dark");
+  body.classList.toggle("light");
+
+  const currentTheme = body.classList.contains("dark") ? "dark" : "light";
+  localStorage.setItem("theme", currentTheme);
+});
